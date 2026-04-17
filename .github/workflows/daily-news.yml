@@ -1,0 +1,33 @@
+name: Daily News Briefing Automation
+
+on:
+  # 매일 한국시간(KST) 오전 8시 00분에 자동 실행 (UTC 기준 23시 00분)
+  schedule:
+    - cron: '0 23 * * *'
+  
+  # 원할 때 언제든 수동으로 실행할 수 있는 버튼 활성화
+  workflow_dispatch:
+
+jobs:
+  run-news-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 저장소 코드 불러오기
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 버전 세팅
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 필수 패키지 설치
+        run: npm install
+
+      - name: 봇 실행 (스크립트 작동)
+        # 중요 보안: 소스 코드에 키를 넣지 않고, GitHub Secrets 서버에서 런타임에 주입받음
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: npx tsx src/index.ts
